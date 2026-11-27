@@ -705,18 +705,38 @@ html.search-open body{overscroll-behavior:none}
 }
 @media (hover:none){.search-hint{display:none}}
 .invite + .invite.sponsor{margin-top:4px}
-/* 進駐平台分組 */
+/* 進駐平台分組（活躍預設展開，其餘預設收合，點標題列切換） */
 .platform-groups{display:flex;flex-direction:column;gap:30px}
-.pgroup-head{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-weight:400}
-.pgroup-head::after{content:"";flex:1 1 auto;height:1px;align-self:center;background:linear-gradient(90deg,var(--gold-dim),transparent);opacity:.6}
+.pgroup-head{margin:0 0 14px;font-weight:400}
+.pgroup-toggle{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.pgroup-toggle:focus{outline:none}
+.pgroup-toggle:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
 .pgroup-head .pg-eyebrow{font-family:var(--serif);font-style:italic;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);opacity:.8}
 .pgroup-head .pg-label{font-family:var(--serif-tc);font-size:1.05rem;letter-spacing:.2em;color:#efe6f5}
 .pgroup-head .pg-count{font-family:var(--serif);font-size:.78rem;color:var(--mist);letter-spacing:.1em}
+.pgroup-head .pg-rule{flex:1 1 auto;height:1px;align-self:center;background:linear-gradient(90deg,var(--gold-dim),transparent);opacity:.6;min-width:16px}
+.pgroup-head .pg-chevron{flex:0 0 auto;position:relative;width:32px;height:32px;margin:0;border:1.5px solid var(--gold);border-radius:50%;background:rgba(217,191,140,.14);box-shadow:0 0 0 1px rgba(217,191,140,.1),0 0 12px rgba(217,191,140,.28);align-self:center}
+.pgroup-head .pg-chevron::before{content:"";position:absolute;inset:0;background:var(--gold);clip-path:polygon(34% 22%,70% 50%,34% 78%,26% 70%,54% 50%,26% 30%);transform:rotate(0deg);transition:transform .35s ease}
+.pgroup.is-open .pg-chevron::before{transform:rotate(90deg)}
+@keyframes pg-chevron-hint{0%,100%{box-shadow:0 0 0 0 rgba(217,191,140,0),0 0 10px rgba(217,191,140,.22);background:rgba(217,191,140,.14)}50%{box-shadow:0 0 0 7px rgba(217,191,140,.2),0 0 18px rgba(217,191,140,.45);background:rgba(217,191,140,.26)}}
+.pgroup:not(.is-open) .pg-chevron{animation:pg-chevron-hint 2.2s ease-in-out infinite}
+.pgroup-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s ease,opacity .28s ease}
+.pgroup.is-open .pgroup-body{grid-template-rows:1fr;opacity:1}
+.pgroup-clip{overflow:hidden;min-height:0}
+.pgroup.no-anim .pgroup-body,.pgroup.no-anim .pg-chevron,.pgroup.no-anim .pg-chevron::before{transition:none;animation:none}
+@media (hover:hover) and (pointer:fine){
+  .pgroup-toggle:hover .pg-chevron{background:rgba(217,191,140,.26);box-shadow:0 0 0 3px rgba(217,191,140,.22),0 0 16px rgba(217,191,140,.4);border-color:#e6d0a0}
+}
 @media (max-width:640px){
   .platform-groups{gap:22px}
-  .pgroup-head{gap:9px;margin-bottom:10px}
+  .pgroup-head{margin-bottom:10px}
+  .pgroup-toggle{gap:9px;padding:8px 0;min-height:44px}
+  .pgroup-head .pg-chevron{width:34px;height:34px}
   .pgroup-head .pg-eyebrow{font-size:.66rem;letter-spacing:.16em}
   .pgroup-head .pg-label{font-size:.95rem;letter-spacing:.14em}
+}
+@media (prefers-reduced-motion:reduce){
+  .pgroup:not(.is-open) .pg-chevron{animation:none}
 }
 /* 小章魚游標（僅限滑鼠等精準指標；觸控裝置不受影響）。熱點 (6,6) 位於頭部左上緣 */
 @media (hover:hover) and (pointer:fine){

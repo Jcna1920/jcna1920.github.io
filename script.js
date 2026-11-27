@@ -609,14 +609,28 @@ const pcardHTML = p => { const ic = piconOf(p.name); return `<div class="pcard r
 const PBYNAME = Object.fromEntries(PLATFORMS.map(p => [p.name, p]));
 const PGROUPED = new Set(PLATFORM_GROUPS.flatMap(g => g.names));
 const PLATFORM_EXTRA = PLATFORMS.filter(p => p.name !== PLATFORM_HUB && !PGROUPED.has(p.name));   /* 未分組者（理論上無）附於最後一組 */
+function setPgroupOpen(section, open, instant) {
+  if (!section) return;
+  if (instant) section.classList.add("no-anim");
+  section.classList.toggle("is-open", open);
+  const btn = section.querySelector(".pgroup-toggle"), body = section.querySelector(".pgroup-body");
+  if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (body) { if (open) body.removeAttribute("inert"); else body.setAttribute("inert", ""); }
+  if (instant) { section.offsetHeight; section.classList.remove("no-anim"); }
+}
 $("#platformGrid").innerHTML =
   (PBYNAME[PLATFORM_HUB] ? `<div class="platform-grid pgroup-hub">${pcardHTML(PBYNAME[PLATFORM_HUB])}</div>` : "") +
   PLATFORM_GROUPS.map((g, gi) => {
     const list = g.names.map(n => PBYNAME[n]).filter(Boolean).concat(gi === PLATFORM_GROUPS.length - 1 ? PLATFORM_EXTRA : []);
-    return `<section class="pgroup" id="pgroup-${g.id}" aria-labelledby="pgh-${g.id}">
-  <h3 class="pgroup-head" id="pgh-${g.id}"><span class="pg-eyebrow notranslate" translate="no">${esc(g.eyebrow)}</span><span class="pg-label">${esc(g.label)}</span><span class="pg-count">${list.length}</span></h3>
-  <div class="platform-grid">${list.map(pcardHTML).join("")}</div></section>`;
+    const open = g.id === "active";
+    return `<section class="pgroup${open ? " is-open" : ""}" id="pgroup-${g.id}">
+  <h3 class="pgroup-head"><button type="button" class="pgroup-toggle" id="pgh-${g.id}" aria-expanded="${open}" aria-controls="pgbody-${g.id}"><span class="pg-eyebrow notranslate" translate="no">${esc(g.eyebrow)}</span><span class="pg-label">${esc(g.label)}</span><span class="pg-count">${list.length}</span><span class="pg-rule" aria-hidden="true"></span><span class="pg-chevron" aria-hidden="true"></span></button></h3>
+  <div class="pgroup-body" id="pgbody-${g.id}" role="region" aria-labelledby="pgh-${g.id}"${open ? "" : " inert"}><div class="pgroup-clip"><div class="platform-grid">${list.map(pcardHTML).join("")}</div></div></div></section>`;
   }).join("");
+$("#platformGrid").addEventListener("click", e => {
+  const btn = e.target.closest(".pgroup-toggle"); if (!btn) return;
+  const section = btn.closest(".pgroup"); if (section) setPgroupOpen(section, !section.classList.contains("is-open"));
+});
 /* 邀請碼：角色卡上的連結後方顯示該平台的邀請碼（唯一來源：PLATFORMS 的 invite，與進駐平台卡片相同） */
 function inviteOfPlatform(k) {
   const p = PLATFORMS.find(x => x.name === k) || PLATFORMS.find(x => normPlatform(x.name) === k || x.name.split(" ")[0] === k);
@@ -1552,9 +1566,13 @@ if (history.scrollRestoration) history.scrollRestoration = "manual";
       location.hash = target;
       return;
     }
-    if (x.card) {   /* 沒有角色的平台：捲到進駐平台的卡片 */
+    if (x.card) {   /* 沒有角色的平台：捲到進駐平台的卡片（若所屬分組已收合則先展開） */
       const el = [...document.querySelectorAll("#platformGrid .pcard")].find(c => (c.querySelector(".pname") || {}).textContent === (x.cardLabel || x.label));
-      if (el) { settleScroll(el, "center"); el.classList.add("ret-flash"); setTimeout(() => el.classList.remove("ret-flash"), 1600); }
+      if (el) {
+        const group = el.closest(".pgroup");
+        if (group && !group.classList.contains("is-open")) setPgroupOpen(group, true, true);
+        settleScroll(el, "center"); el.classList.add("ret-flash"); setTimeout(() => el.classList.remove("ret-flash"), 1600);
+      }
       else settleScroll($("#platforms"));
       return;
     }
