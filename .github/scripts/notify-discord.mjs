@@ -108,7 +108,7 @@ export function effectiveData(site, published) {
   const C = site.CHARACTERS || [], W = site.WORKS || [];
   if (!published) {
     const chars = C.map((c) => ({ ...c, _key: "n:" + c.name }));
-    return { chars, works: W.map((w) => ({ ...w })), allChars: chars.map((c) => ({ _key: c._key, name: c.name })) };
+    return { chars, works: W.map((w) => ({ ...w })), allChars: chars.map((c) => ({ _key: c._key, name: c.name })), plats: (site.PLATFORMS || []).map((p) => ({ ...p })) };
   }
   const P = published;
   if (!isObj(P) || !Array.isArray(P.worlds) || !Array.isArray(P.characters)) throw new Error("published.js 格式不正確");
@@ -146,7 +146,21 @@ export function effectiveData(site, published) {
   });
   C.forEach((c, i) => { if (!usedC[i]) { chars.push({ ...c, _key: pad3(i) }); allChars.push({ _key: pad3(i), name: c.name }); } });
   const shown = chars.filter((c) => vis[c.work] !== "hidden" && vis[c.work] !== "coming-soon");
-  return { chars: shown, works, allChars };
+
+  // 平台資料（邀請碼 invite、贊助碼 sponsor、好友邀請連結 url、note）：對應 published-loader.js 的平台合併
+  const PL = site.PLATFORMS || [];
+  const usedP = {}, usedNewP = {};
+  const plats = (Array.isArray(P.platforms) ? P.platforms : []).map((p) => {
+    const id = p && p._id, i = idxOf(id, "p");
+    if (i < 0) { if (!isNewId(id, "p") || usedNewP[id]) return null; usedNewP[id] = 1; return clean(p); }
+    if (usedP[i]) return null; usedP[i] = 1;
+    const d = clean(p), o = PL[i]; if (!o) return d;
+    if (d.name && d.name !== o.name) d.title = d.name;
+    delete d.name; // 原 name 是穩定別名
+    return { ...o, ...d };
+  }).filter(Boolean);
+  PL.forEach((p, i) => { if (!usedP[i]) plats.push({ ...p }); });
+  return { chars: shown, works, allChars, plats };
 }
 
 /* ───────────── platform matching ───────────── */
@@ -172,6 +186,16 @@ const isHttp = (u) => typeof u === "string" && /^https?:\/\//i.test(u.trim());
 const isActiveLink = (l) => l && isHttp(l.url) && !/隱藏|下架|已退/.test(String(l.status || ""));
 function platformIdOf(l) { const m = matchPlatform(l); return m ? "role:" + m.key : "name:" + normName(l.platform); }
 function activeLinks(c) { return (Array.isArray(c.links) ? c.links : []).filter(isActiveLink); }
+/** 網址正規化：去頭尾空白、去 #fragment、去結尾斜線、主機名小寫。只用來比較是否為同一個連結。 */
+export function normUrl(u) {
+  let s = String(u || "").trim();
+  try {
+    const x = new URL(s);
+    x.hash = "";
+    s = x.toString();
+  } catch { s = s.replace(/#.*$/, ""); }
+  return s.replace(/\/+$/, "");
+}
 function isPublicChar(c) { return !!c && c.visibility !== "coming-soon" && c.visibility !== "hidden" && !!c.name; }
 
 /* ───────────── diff ───────────── */
@@ -203,15 +227,31 @@ export function detectChanges(before, after) {
       events.push({ type: "new", char: c, links: activeLinks(c), wasSoon: !!existedBefore });
       continue;
     }
-    const prevPlatforms = new Set(activeLinks(prev).map(platformIdOf));
-    const prevUrls = new Set(activeLinks(prev).map((l) => l.url.trim()));
-    const newPids = new Set();
-    for (const l of activeLinks(c)) {
-      if (!prevPlatforms.has(platformIdOf(l)) && !prevUrls.has(l.url.trim())) newPids.add(platformIdOf(l));
+    // 新連結＝之後有、之前沒有的有效網址（同一平台多出新版本連結也算，例如「張天佑｜The Heir」）
+    const prevLinks = activeLinks(prev), afterLinks = activeLinks(c);
+    const prevUrls = new Set(prevLinks.map((l) => normUrl(l.url)));
+    const afterUrls = new Set(afterLinks.map((l) => normUrl(l.url)));
+    const added = [], seenAdd = new Set();
+    for (const l of afterLinks) {
+      const n = normUrl(l.url);
+      if (!prevUrls.has(n) && !seenAdd.has(n)) { added.push(l); seenAdd.add(n); }
     }
-    if (newPids.size) {
-      const links = activeLinks(c).filter((l) => newPids.has(platformIdOf(l)) && !prevUrls.has(l.url.trim()));
-      events.push({ type: "platform", char: c, links });
+    // 同一平台若有舊網址消失（被換掉），新增的網址視為「修改網址」而不是新版本
+    const removedByPid = {};
+    for (const l of prevLinks) {
+      const n = normUrl(l.url);
+      if (!afterUrls.has(n)) { const pid = platformIdOf(l); removedByPid[pid] = (removedByPid[pid] || 0) + 1; }
+    }
+    const links = [];
+    for (const l of added) {
+      const pid = platformIdOf(l);
+      if (removedByPid[pid] > 0) { removedByPid[pid]--; continue; }
+      links.push(l);
+    }
+    if (links.length) {
+      const prevPlatforms = new Set(prevLinks.map(platformIdOf));
+      const versionOnly = links.every((l) => prevPlatforms.has(platformIdOf(l)));
+      events.push({ type: "platform", char: c, links, versionOnly });
     }
   }
   return events;
@@ -244,12 +284,56 @@ function mdEscape(s) { return String(s || "").replace(/([\[\]\\])/g, "\\$1"); }
 function linkLabel(l) {
   const m = matchPlatform(l);
   const base = m ? m.label : String(l.platform || "連結");
-  return l.label ? `${base}｜${l.label}` : base;
+  return l.label ? `${base} — ${l.label}` : base;
 }
 function linkLine(l) {
   const url = String(l.url).trim().replace(/\(/g, "%28").replace(/\)/g, "%29");
   const note = l.status ? `（${l.status}）` : "";
   return `▸ [${mdEscape(linkLabel(l))}](${url})${note}`;
+}
+
+/* ───────────── 平台邀請碼／好友邀請連結 ───────────── */
+function platformMetaFor(link, plats) {
+  const want = new Set([normName(link.platform)].filter(Boolean));
+  const m = matchPlatform(link);
+  if (m) [m.key, m.label, ...(m.aliases || [])].forEach((a) => want.add(normName(a)));
+  for (const p of plats || []) {
+    const names = [p.name, p.title, p.sub].filter(Boolean).flatMap((x) => String(x).split(/[｜|·・\/]/).concat([String(x)]));
+    if (names.some((n) => want.has(normName(n)))) return p;
+    if (m && p.url && matchPlatform({ platform: "", url: p.url }) === m && !p.name) return p;
+  }
+  return null;
+}
+function mdUrl(u) { return String(u).trim().replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/\s/g, "%20"); }
+function codeText(s) { return String(s).replace(/`/g, "'").trim(); }
+
+/** 產生「🎁 邀請碼／好友連結」區段；若公告中的平台都沒有邀請碼／贊助碼則回傳 null。 */
+export function inviteSection(links, plats) {
+  const entries = [], seen = new Set();
+  for (const l of links) {
+    const meta = platformMetaFor(l, plats);
+    if (!meta) continue;
+    const key = meta._id || meta.name || meta.title;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    entries.push({ link: l, meta });
+  }
+  if (!entries.some(({ meta }) => meta.invite || meta.sponsor)) return null;
+  const m = (l) => matchPlatform(l);
+  const lines = [];
+  for (const { link, meta } of entries) {
+    const label = m(link) ? m(link).label : String(link.platform || meta.title || meta.name || "平台");
+    const bits = [];
+    if (meta.url && isHttp(meta.url)) bits.push(`[好友邀請連結](${mdUrl(meta.url)})`);
+    if (meta.invite) bits.push(`邀請碼：\`${codeText(meta.invite)}\``);
+    if (meta.sponsor) bits.push(`贊助碼：\`${codeText(meta.sponsor)}\``);
+    if (!bits.length) continue;
+    lines.push(`▸ **${mdEscape(label)}**　${bits.join("　")}`);
+    const note = meta.note && (typeof meta.note === "string" ? meta.note : meta.note.zh);
+    if (note) lines.push(`　${note}`);
+  }
+  if (!lines.length) return null;
+  return "**🎁 邀請碼／好友連結**\n" + lines.join("\n");
 }
 
 export function buildMessage(ev, after) {
@@ -268,7 +352,7 @@ export function buildMessage(ev, after) {
   if (ev.type === "platform" && config.pingAllOnPlatformUpdate && !roleIds.includes(allId)) roleIds = [allId, ...roleIds];
   roleIds = [...new Set(roleIds)];
 
-  const header = ev.type === "new" ? "✨ 新角色上架！" : "🔔 平台新上架通知！";
+  const header = ev.type === "new" ? "✨ 新角色上架！" : ev.versionOnly ? "🔔 新版本上架通知！" : "🔔 平台新上架通知！";
   const w = workOf(c, after);
   const workTitle = w && w.title ? String(w.title) : "";
   let title = String(c.name);
@@ -280,11 +364,15 @@ export function buildMessage(ev, after) {
   const tagline = c.sum || c.intro || "";
   if (tagline) parts.push(trimText(tagline, 300));
   if (ev.links.length) {
-    parts.push((ev.type === "new" ? "**🎮 遊玩平台**" : "**🆕 新上架平台**") + "\n" + ev.links.map(linkLine).join("\n"));
+    const h = ev.type === "new" ? "**🎮 遊玩平台**" : ev.versionOnly ? "**🆕 新上架版本**" : "**🆕 新上架平台**";
+    parts.push(h + "\n" + ev.links.map(linkLine).join("\n"));
   } else if (ev.type === "new") {
     parts.push("**🎮 遊玩平台**\n▸ 準備中");
   }
-  parts.push(`**🏠 創作者空間**\n▸ [jcna1920.github.io](${config.siteUrl})`);
+  const inv = ev.links.length ? inviteSection(ev.links, after.plats) : null;
+  if (inv) parts.push(inv);
+  // 最後一定放個人網頁
+  parts.push(`**🏠 創作者空間**\n▸ [${config.siteLinkText || "雨宮創作者空間"}](${config.siteUrl})`);
 
   const embed = {
     title,
