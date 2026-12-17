@@ -1,0 +1,102 @@
+# Discord 上架通知
+# 1) push 到 main 且 script.js（內建角色資料）有變更時：比較推送前後的 script.js
+# 2) 每 15 分鐘：抓後台發布的 published.js（公開站實際顯示的資料），和上一次檢查的快照比較
+#    （快照存在 GitHub Actions cache「discord-published-state-*」；第一次執行只建立基準，不通知）
+# 3) 手動執行（workflow_dispatch）：預設 dry_run = true，只在紀錄中預覽，不會發到 Discord
+name: Discord release notify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - script.js
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只預覽、不發送到 Discord"
+        type: boolean
+        default: true
+      commit_sha:
+        description: "（git 模式）要檢查的 commit SHA，會和它的前一個 commit 比較；留空 = 最新 commit"
+        type: string
+        required: false
+        default: ""
+      source:
+        description: "要檢查的資料來源"
+        type: choice
+        options: [published, git]
+        default: published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-release-notify
+  cancel-in-progress: false
+
+jobs:
+  # ── push：比較 script.js ──
+  git-diff:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.source == 'git')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 比較 script.js 並通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          INPUT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || '' }}
+        run: node .github/scripts/notify-discord.mjs
+
+  # ── 排程／手動：比較後台發布的 published.js ──
+  published-diff:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.source == 'published')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 判斷是否為預覽模式
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" != "false" ]; then
+            echo "dry=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 還原上一次的後台發布快照
+        uses: actions/cache/restore@v4
+        with:
+          path: .notify-state
+          key: discord-published-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            discord-published-state-
+      - name: 比較後台發布資料並通知
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DRY_RUN: ${{ steps.mode.outputs.dry }}
+        run: |
+          mkdir -p .notify-state
+          node .github/scripts/notify-discord.mjs --mode published \
+            --before-published .notify-state/published.js \
+            --save-after .notify-state/published.new
+          if [ -f .notify-state/published.new ]; then mv .notify-state/published.new .notify-state/published.js; fi
+      - name: 儲存這次的後台發布快照（預覽模式不更新）
+        if: steps.mode.outputs.dry != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .notify-state
+          key: discord-published-state-${{ github.run_id }}-${{ github.run_attempt }}

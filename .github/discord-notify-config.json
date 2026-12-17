@@ -1,0 +1,41 @@
+{
+  "_comment": "Discord 上架通知設定。新增平台時，只要在 platforms 加一筆（aliases 放資料裡可能出現的平台名稱寫法，hosts 放網址網域），不需要改程式。",
+
+  "siteUrl": "https://jcna1920.github.io/",
+  "mediaBaseUrl": "https://jcna-creator-admin.jcna-amamiya.workers.dev/public/media/",
+  "publishedDataUrl": "https://jcna-creator-admin.jcna-amamiya.workers.dev/public/published.js",
+  "username": "雲香閣上架通知",
+  "footer": "雨宮創作者空間 • jcna1920.github.io",
+  "color": "#B8335A",
+
+  "_pingAllOnPlatformUpdate_comment": "舊角色補上新平台時，是否也一起 tag 雲香閣客倌🩸。false = 只 tag 對應平台（若新平台沒有對應身分組，才改 tag 雲香閣客倌🩸）。全新角色一律 tag 雲香閣客倌🩸＋對應平台。",
+  "pingAllOnPlatformUpdate": false,
+
+  "_pingPlatformsWithoutRole_comment": "平台沒有 Discord 身分組（例如 GPTs、Floze）時，要不要仍然顯示在通知的連結裡。",
+  "showLinksForPlatformsWithoutRole": true,
+
+  "_delay_comment": "同一次推送有多則通知時，每則之間的等待毫秒數。",
+  "postDelayMs": 1200,
+
+  "allRole": { "name": "雲香閣客倌🩸", "id": "1391223139517730887" },
+
+  "platforms": [
+    { "key": "HEARTBEAT",  "label": "Heartbeat",  "id": "1517677799547342918", "aliases": ["heartbeat", "heart beat", "hb", "hearbeat"], "hosts": ["heartbeat-app.net"] },
+    { "key": "WHIF",       "label": "WHIF",       "id": "1517677317940314222", "aliases": ["whif", "唯芙"], "hosts": ["whif.io"] },
+    { "key": "FUWA",       "label": "FuWa",       "id": "1582951162577952778", "aliases": ["fuwa", "fuwachat", "fuwa chat"], "hosts": ["fuwachat.com"] },
+    { "key": "HYZE",       "label": "HYZE",       "id": "1517678284958335197", "aliases": ["hyze", "cookiechat"], "hosts": ["hyze.me"] },
+    { "key": "CAVEDUCK",   "label": "Caveduck",   "id": "1517678750869881064", "aliases": ["caveduck", "cave duck", "cvdk", "鴨答鴨答", "鴨答"], "hosts": ["caveduck.io", "cvdk.io"] },
+    { "key": "Melting",    "label": "Melting",    "id": "1537349417437233152", "aliases": ["melting"], "hosts": ["melting.chat"] },
+    { "key": "IsekaiZero", "label": "IsekaiZero", "id": "1537350239449784410", "aliases": ["isekaizero", "isekai zero"], "hosts": ["isekaizero.ai"] },
+    { "key": "7755",       "label": "卿卿我我（7755）", "id": "1540393178975436811", "aliases": ["7755", "卿卿我我", "卿卿我我7755", "loveydovey", "lovey dovey"], "hosts": ["loveydovey.ai", "abr.ge"] },
+    { "key": "TIKITA",     "label": "Tikita",     "id": "1540393576171704341", "aliases": ["tikita"], "hosts": ["tikita.ai"] },
+    { "key": "PLAITOON",   "label": "Plaitoon",   "id": "1543281806655361206", "aliases": ["plaitoon"], "hosts": ["plaitoon.com"] },
+    { "key": "AshbonAI",   "label": "Ashbone（灰骨）", "id": "1562331709242871858", "aliases": ["ashbonai", "ashbone", "ashbon", "ash bone", "灰骨", "灰骨ashbone", "灰骨灰骨ashbone"], "hosts": ["ashbone.app"] },
+    { "key": "StoryChat",  "label": "Storyaichat", "id": "1562332119143813220", "aliases": ["storychat", "story chat", "storyaichat", "story ai chat"], "hosts": ["storyaichat.com"] },
+    { "key": "Enosora",    "label": "Enosora",    "id": "1582963662707105866", "aliases": ["enosora"], "hosts": ["enosora"] },
+    { "key": "戀戀拾光",   "label": "戀戀拾光",   "id": "1582963938268549192", "aliases": ["戀戀拾光"], "hosts": [] }
+  ],
+
+  "_knownPlatformsWithoutRole_comment": "網站上有出現、但目前沒有 Discord 身分組的平台（僅供參考；這些平台的新連結在補平台通知中不會 tag 平台身分組）。",
+  "knownPlatformsWithoutRole": ["GPTs", "Gemini Gem", "Tingle", "CRUSH", "Floze", "Frontia", "DokiChat"]
+}
