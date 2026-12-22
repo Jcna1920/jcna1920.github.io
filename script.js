@@ -24,6 +24,7 @@ const PLATFORMS = [
   { name: "Frontia", desc: "AI 角色聊天平台", url: "https://link.frontia.ai/yfdu453", invite: "PYNNVX",
     note: { zh: "⚠ 請用網頁註冊，邀請碼只能在註冊時填寫", en: "⚠ Sign up on the web — the code can only be entered at sign-up", ko: "⚠ 웹에서 가입해 주세요. 초대 코드는 가입할 때만 입력할 수 있어요" } },
   { name: "Floze", url: "https://s.floze.ai/c/cmhfl7m4h0043l702nqup136d?locale=tw" },
+  { name: "戀戀拾光", url: "https://lianlianshiguang.web.app/download/", invite: "J_CNA" },
 ];
 /* 進駐平台分組（依作者指定順序；lit.link 為總入口，不屬任何分組） */
 const PLATFORM_GROUPS = [
