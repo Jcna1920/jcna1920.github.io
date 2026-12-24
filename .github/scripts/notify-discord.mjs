@@ -224,7 +224,10 @@ export function detectChanges(before, after) {
     }
     if (!prev || !isPublicChar(prev)) {
       const existedBefore = (c._key && existedKeys.has(c._key)) || (c.name && existedNames.has(c.name));
-      events.push({ type: "new", char: c, links: activeLinks(c), wasSoon: !!existedBefore });
+      const own = activeLinks(c);
+      // 沒有任何平台連結的新角色不通知（例如多人角色卡裡的角色，連結放在世界觀頁）
+      if (!own.length) continue;
+      events.push({ type: "new", char: c, links: own, wasSoon: !!existedBefore });
       continue;
     }
     // 新連結＝之後有、之前沒有的有效網址（同一平台多出新版本連結也算，例如「張天佑｜The Heir」）
@@ -253,6 +256,15 @@ export function detectChanges(before, after) {
       const versionOnly = links.every((l) => prevPlatforms.has(platformIdOf(l)));
       events.push({ type: "platform", char: c, links, versionOnly });
     }
+  }
+  // 新世界觀本身帶有平台連結（多人角色卡）→ 以世界觀名義發一則通知
+  const beforeWorlds = new Set((before.works || []).map((w) => w.id).filter(Boolean));
+  const beforeWorldTitles = new Set((before.works || []).map((w) => w.title).filter(Boolean));
+  for (const w of after.works || []) {
+    if (!w || !w.id || w.visibility === "coming-soon" || w.visibility === "hidden") continue;
+    if (beforeWorlds.has(w.id) || (w.title && beforeWorldTitles.has(w.title))) continue;
+    const links = activeLinks(w);
+    if (links.length) events.push({ type: "world", work: w, char: w, links });
   }
   return events;
 }
@@ -337,6 +349,37 @@ export function inviteSection(links, plats) {
 }
 
 export function buildMessage(ev, after) {
+  if (ev.type === "world") {
+    const w = ev.work;
+    const matched = [];
+    for (const l of ev.links) { const m = matchPlatform(l); if (m && !matched.includes(m.id)) matched.push(m.id); }
+    const roleIds = [...new Set([config.allRole.id, ...matched])];
+    const parts = [];
+    const tagline = w.hook || w.world || "";
+    if (tagline) parts.push(trimText(tagline, 300));
+    parts.push("**🎮 遊玩平台**\n" + ev.links.map(linkLine).join("\n"));
+    const inv = inviteSection(ev.links, after.plats);
+    if (inv) parts.push(inv);
+    parts.push(`**🏠 創作者空間**\n▸ [${config.siteLinkText || "雨宮創作者空間"}](${config.siteUrl})`);
+    const embed = {
+      title: String(w.title || w.id).slice(0, 250),
+      url: config.siteUrl,
+      description: parts.join("\n\n").slice(0, 4000),
+      color: parseInt(String(config.color).replace("#", ""), 16),
+      footer: { text: config.footer },
+    };
+    const img = absoluteUrl(w.cover) || null;
+    if (img) embed.image = { url: img };
+    return {
+      payload: {
+        username: config.username,
+        content: `${roleIds.map((id) => `<@&${id}>`).join(" ")} ✨ 新世界觀上架！`,
+        allowed_mentions: { parse: [], roles: roleIds },
+        embeds: [embed],
+      },
+      meta: { type: ev.type, name: w.title || w.id, roleIds, unmatchedPlatforms: [], image: img },
+    };
+  }
   const c = ev.char;
   const allId = config.allRole.id;
   const matched = [], unmatched = [];
@@ -424,7 +467,7 @@ async function sendAll(messages, dryRun) {
   for (let i = 0; i < messages.length; i++) {
     const m = messages[i];
     if (dryRun) {
-      log(`\n───── [DRY RUN] 通知 ${i + 1}/${messages.length}（${m.meta.type === "new" ? "全新角色" : "補上新平台"}：${m.meta.name}）─────`);
+      log(`\n───── [DRY RUN] 通知 ${i + 1}/${messages.length}（${m.meta.type === "new" ? "全新角色" : m.meta.type === "world" ? "新世界觀" : "補上新平台"}：${m.meta.name}）─────`);
       log(JSON.stringify(m.payload, null, 2));
       if (m.meta.unmatchedPlatforms.length) log(`（沒有對應 Discord 身分組的平台：${m.meta.unmatchedPlatforms.join("、")}）`);
       continue;
@@ -500,6 +543,30 @@ async function main() {
   const events = detectChanges(before, after);
   if (!events.length) { log("沒有新角色或新平台連結，不發送通知。"); return; }
   const messages = events.map((ev) => buildMessage(ev, after));
+  // 延遲發送：等網站部署完成，並確認附圖可以讀取，避免 Discord 抓不到圖
+  const sendDelay = Number(config.sendDelayMs || 0);
+  if (sendDelay > 0) {
+    log(`等待 ${Math.round(sendDelay / 1000)} 秒後再發送，讓網站先完成部署。${dryRun ? "（DRY RUN：不等待）" : ""}`);
+    if (!dryRun) await sleep(sendDelay);
+  }
+  const imgMax = Number(config.imageWaitMaxMs || 0);
+  const imgs = [...new Set(messages.map((m) => m.meta.image).filter(Boolean))];
+  if (!dryRun && imgMax > 0 && imgs.length) {
+    const deadline = Date.now() + imgMax;
+    for (const u of imgs) {
+      for (;;) {
+        let ok = false;
+        try {
+          const r = await fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { method: "GET", headers: { "user-agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)", "cache-control": "no-cache" } });
+          ok = r.ok && /^image\//i.test(r.headers.get("content-type") || "");
+        } catch {}
+        if (ok) { log(`附圖可讀取：${u}`); break; }
+        if (Date.now() >= deadline) { log(`附圖仍無法讀取，照常送出：${u}`); break; }
+        log(`附圖尚未可讀取，15 秒後再檢查：${u}`);
+        await sleep(15000);
+      }
+    }
+  }
   log(`偵測到 ${messages.length} 則通知。${dryRun ? "（DRY RUN：不會送到 Discord）" : ""}`);
   await sendAll(messages, dryRun);
 }

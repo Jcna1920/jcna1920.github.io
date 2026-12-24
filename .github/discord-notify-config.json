@@ -17,6 +17,11 @@
   "_delay_comment": "同一次推送有多則通知時，每則之間的等待毫秒數。",
   "postDelayMs": 1200,
 
+  "_sendDelay_comment": "偵測到新角色或新平台後，先等待幾分鐘再發到 Discord，讓 GitHub Pages 有時間把新圖片部署上線（避免通知沒有附圖）。單位毫秒。",
+  "sendDelayMs": 180000,
+  "_imageWait_comment": "等待結束後，若通知附圖仍無法讀取，最多再等這麼久（每 15 秒檢查一次）；仍讀不到才照常送出。單位毫秒。",
+  "imageWaitMaxMs": 180000,
+
   "allRole": { "name": "雲香閣客倌🩸", "id": "1391223139517730887" },
 
   "platforms": [
@@ -33,7 +38,8 @@
     { "key": "AshbonAI",   "label": "Ashbone（灰骨）", "id": "1562331709242871858", "aliases": ["ashbonai", "ashbone", "ashbon", "ash bone", "灰骨", "灰骨ashbone", "灰骨灰骨ashbone"], "hosts": ["ashbone.app"] },
     { "key": "StoryChat",  "label": "Storyaichat", "id": "1562332119143813220", "aliases": ["storychat", "story chat", "storyaichat", "story ai chat"], "hosts": ["storyaichat.com"] },
     { "key": "Enosora",    "label": "Enosora",    "id": "1582963662707105866", "aliases": ["enosora"], "hosts": ["enosora"] },
-    { "key": "戀戀拾光",   "label": "戀戀拾光",   "id": "1582963938268549192", "aliases": ["戀戀拾光"], "hosts": [] }
+    { "key": "戀戀拾光",   "label": "戀戀拾光",   "id": "1582963938268549192", "aliases": ["戀戀拾光"], "hosts": [] },
+    { "key": "Saucepan",   "label": "Saucepan",   "id": "1585554207799377941", "aliases": ["saucepan"], "hosts": ["saucepan.ai"] }
   ],
 
   "_knownPlatformsWithoutRole_comment": "網站上有出現、但目前沒有 Discord 身分組的平台（僅供參考；這些平台的新連結在補平台通知中不會 tag 平台身分組）。",

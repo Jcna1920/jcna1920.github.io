@@ -458,6 +458,21 @@ const CHARACTERS = [
   { name: "金鶴", full: "Kim Hak (김학)", role: "首爾黑道少爺", age: "27", work: "diling", adult: true, avatar: A+"kimhak.jpg",
     links: [L("Saucepan", "https://saucepan.ai/companion/e3e7d0a7-f191-4f93-aab0-4902aae8a740")],
     sum: "你用磚頭揍了首爾黑道少爺，他卻戀愛了。", intro: "" },
+  // ── 聖德蘭修道院（Heartbeat 多人角色卡《聖德蘭的血色福音》）
+  { name: "瑪利亞", full: "瑪利亞・貝翠絲", role: "司鐸修女／地下審判庭行刑者", age: "24", work: "sttheresa", avatar: A+"st_maria.jpg",
+    links: [], linkStatus: "待補上",
+    sum: "白天是迷糊愛笑的傻妞修女，夜裡是摘下隱形眼鏡的行刑者。",
+    intro: "「歡迎回家。我一直很期待你來喔。」" },
+  { name: "阿克萊爾", full: "阿克萊爾・哲羅姆", role: "聖母院大教堂主教", age: "28", work: "sttheresa", avatar: A+"st_aclaire.jpg",
+    links: [], linkStatus: "待補上",
+    sum: "對外是慈父般的年輕主教，其實是把世人當棋子的人。",
+    intro: "「今晚是個很適合原諒的夜晚，你不覺得嗎？」" },
+  { name: "西里爾", full: "西里爾・葛雷", role: "告解神父兼帳房", age: "42", work: "sttheresa", avatar: A+"st_cyril.jpg",
+    links: [], linkStatus: "待補上", sum: "", intro: "" },
+  { name: "奧斯溫", full: "奧斯溫・索恩", role: "守墓人兼清掃者", age: "35", work: "sttheresa", avatar: A+"st_oswin.jpg",
+    links: [], linkStatus: "待補上", sum: "", intro: "" },
+  { name: "諾亞", full: "諾亞・維斯珀", role: "唱詩班領唱兼竊賊", age: "27", work: "sttheresa", avatar: A+"st_noah.jpg",
+    links: [], linkStatus: "待補上", sum: "", intro: "" },
 ];
 
 /* 作品：Discord 論壇頻道＋既有作品。world 為作品頁頂端介紹，僅整理自來源。 */
@@ -549,6 +564,11 @@ const WORKS = [
     hook: "動漫角色的同人角色卡。", world: "" },
   { id: "others", title: "其他作品", cover: null, tags: "單篇角色",
     hook: "尚未歸類的單篇角色。", world: "" },
+  // ── 新世界觀（2026-12-24）
+  { id: "sttheresa", title: "聖德蘭修道院", cover: "assets/works/sttheresa.webp", coverPos: "center 30%", tags: "黑暗・宗教・犯罪",
+    hook: "白天是修女與主教，夜裡是行刑者。你是見習者。",
+    world: "白天，聖德蘭修道院收容孤兒、敲鐘、施粥，是這座墮落之城最後的淨土。\n入夜，修女摘下黑色隱形眼鏡，主教在告解室按下錄音鍵——地下審判庭開始工作。\n你是剛被收進來的見習者。\n修道院裡有五個人可以愛，包括那對兄弟；也可以只做背靠背的同事。",
+    links: [L("Heartbeat", "https://heartbeat-app.net/troupes/a7a4efcf-690a-50f1-ae66-456f54918e50", { label: "多人模擬" })] },
 ];
 ;/* 動態可見性保護（fail-closed）：已發布資料必須成功套用；缺少、無效或任何錯誤時，世界觀與角色一律不使用內建資料 */
 window.__PUBLISHED_FAILED = true;
