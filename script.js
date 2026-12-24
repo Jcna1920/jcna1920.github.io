@@ -454,6 +454,10 @@ const CHARACTERS = [
     sum: "《咒術迴戰》同人角色。", intro: "" },
   // ── 其他作品
   { name: "特勤一隊 HBFD-SO", work: "others", adult: true, avatar: null, links: [L("灰骨")], sum: "灰骨 Ashbone 成人向角色。", intro: "" },
+  // ── 地靈人傑（Saucepan）
+  { name: "金鶴", full: "Kim Hak (김학)", role: "首爾黑道少爺", age: "27", work: "diling", adult: true, avatar: A+"kimhak.jpg",
+    links: [L("Saucepan", "https://saucepan.ai/companion/e3e7d0a7-f191-4f93-aab0-4902aae8a740")],
+    sum: "你用磚頭揍了首爾黑道少爺，他卻戀愛了。", intro: "" },
 ];
 
 /* 作品：Discord 論壇頻道＋既有作品。world 為作品頁頂端介紹，僅整理自來源。 */
