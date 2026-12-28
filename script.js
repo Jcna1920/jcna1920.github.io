@@ -25,10 +25,12 @@ const PLATFORMS = [
     note: { zh: "⚠ 請用網頁註冊，邀請碼只能在註冊時填寫", en: "⚠ Sign up on the web — the code can only be entered at sign-up", ko: "⚠ 웹에서 가입해 주세요. 초대 코드는 가입할 때만 입력할 수 있어요" } },
   { name: "Floze", url: "https://s.floze.ai/c/cmhfl7m4h0043l702nqup136d?locale=tw" },
   { name: "戀戀拾光", url: "https://lianlianshiguang.web.app/download/", invite: "J_CNA" },
+  /* Saucepan：作者頁（作者提供 2026-12-28），未附邀請碼。group 指定預設分組：後台分組尚未列入時，仍顯示在「活躍」 */
+  { name: "Saucepan", desc: "AI 角色聊天平台", url: "https://saucepan.ai/u/J_CNa", group: "active" },
 ];
 /* 進駐平台分組（依作者指定順序；lit.link 為總入口，不屬任何分組） */
 const PLATFORM_GROUPS = [
-  { id: "active", label: "活躍", eyebrow: "Active", names: ["Heartbeat", "Caveduck"] },
+  { id: "active", label: "活躍", eyebrow: "Active", names: ["Heartbeat", "Caveduck", "Saucepan"] },
   { id: "mood", label: "看心情上架", eyebrow: "Now & Then", names: ["灰骨 Ashbone", "Melting", "Hyze", "Frontia", "Storyaichat", "Plaitoon", "IsekaiZero", "Tikita", "WHIF", "FuWa", "卿卿我我", "CRUSH", "Tingle", "Floze"] },
 ];
 const PLATFORM_HUB = "lit.link";
@@ -44,7 +46,7 @@ const PLATFORM_ALIASES = {
   isekaizero: "IsekaiZero", tikita: "Tikita", touchie: "Touchie", miraimind: "MiraiMind", miramind: "MiraiMind",
   floze: "Floze", frontia: "Frontia", dokichat: "DokiChat", paradise: "Paradise", tingle: "Tingle", tinglechat: "Tingle",
   gpts: "GPTs", gem: "Gemini Gem", gemini: "Gemini Gem", "卿卿我我": "卿卿我我", crush: "CRUSH",
-  storyaichat: "Storyaichat", discord: "Discord", cookiechat: "Hyze",  /* CookieChat 已更名為 HYZE */
+  storyaichat: "Storyaichat", saucepan: "Saucepan", discord: "Discord", cookiechat: "Hyze",  /* CookieChat 已更名為 HYZE */
 };
 const normPlatform = p => PLATFORM_ALIASES[String(p).trim().toLowerCase()] || p;
 /* L(平台, 網址或 null, {code, status, label}) */
@@ -579,7 +581,7 @@ if (window.__PUBLISHED_FAILED) { WORKS.length = 0; CHARACTERS.length = 0; }
 const PLATFORM_IDS = { "Heartbeat": "heartbeat", "灰骨": "ashbone", "Caveduck": "caveduck", "Storyaichat": "storyaichat", "Melting": "melting",
   "Plaitoon": "plaitoon", "IsekaiZero": "isekaizero", "WHIF": "whif", "Hyze": "hyze", "Tikita": "tikita", "Touchie": "touchie", "MiraiMind": "miraimind",
   "Floze": "floze", "Frontia": "frontia", "DokiChat": "dokichat", "Paradise": "paradise", "Tingle": "tingle", "GPTs": "gpts", "Gemini Gem": "gemini",
-  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "未標註": "none" };
+  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "Saucepan": "saucepan", "未標註": "none" };
 const PLAT_LABEL = { "灰骨": "灰骨 Ashbone", "Caveduck": "Caveduck（鴨答鴨答）", "卿卿我我": "卿卿我我（7755）" };
 const PRIMARY = ["Heartbeat", "灰骨", "Caveduck", "Storyaichat", "Melting", "Plaitoon"];
 const platsOf = c => c.links.length ? [...new Set(c.links.map(l => l.platform))] : ["未標註"];
@@ -620,7 +622,8 @@ const PAUSED = new Set(["GPTs", "Gemini Gem"]);
 const PICON_DIR = "assets/platforms/";
 const PICONS = { "灰骨": "ashbone", "灰骨 Ashbone": "ashbone", "Heartbeat": "heartbeat", "Caveduck": "caveduck", "Storyaichat": "storyaichat",
   "Melting": "melting", "Plaitoon": "plaitoon", "IsekaiZero": "isekaizero", "Hyze": "hyze", "Tikita": "tikita", "WHIF": "whif",
-  "Tingle": "tingle", "CRUSH": "crush", "FuWa": "fuwa", "Floze": "floze", "Frontia": "frontia", "卿卿我我": "loveydovey", "LoveyDovey": "loveydovey", "戀戀拾光": "lianlian" };
+  "Tingle": "tingle", "CRUSH": "crush", "FuWa": "fuwa", "Floze": "floze", "Frontia": "frontia", "卿卿我我": "loveydovey", "LoveyDovey": "loveydovey", "戀戀拾光": "lianlian",
+  "Saucepan": "saucepan" };
 const piconOf = k => PICONS[k] && !PAUSED.has(k) ? PICON_DIR + PICONS[k] + ".png" : "";
 const inviteHTML = p => p.invite ? `<div class="invite"><span class="ilabel">邀請碼</span><code class="notranslate" translate="no">${esc(p.invite)}</code>
   <button type="button" class="copy" data-copy="${esc(p.invite)}" aria-label="複製 ${esc(p.title || p.name)} 邀請碼">複製</button></div>` : "";
@@ -646,7 +649,9 @@ function setPgroupOpen(section, open, instant) {
 $("#platformGrid").innerHTML =
   (PBYNAME[PLATFORM_HUB] ? `<div class="platform-grid pgroup-hub">${pcardHTML(PBYNAME[PLATFORM_HUB])}</div>` : "") +
   PLATFORM_GROUPS.map((g, gi) => {
-    const list = g.names.map(n => PBYNAME[n]).filter(Boolean).concat(gi === PLATFORM_GROUPS.length - 1 ? PLATFORM_EXTRA : []);
+    /* 未分組平台：有 group 且對得上分組 id 的放進該組，其餘附於最後一組 */
+    const extra = PLATFORM_EXTRA.filter(p => p.group && PLATFORM_GROUPS.some(x => x.id === p.group) ? p.group === g.id : gi === PLATFORM_GROUPS.length - 1);
+    const list = g.names.map(n => PBYNAME[n]).filter(Boolean).concat(extra);
     const open = g.id === "active";
     return `<section class="pgroup${open ? " is-open" : ""}" id="pgroup-${g.id}">
   <h3 class="pgroup-head"><button type="button" class="pgroup-toggle" id="pgh-${g.id}" aria-expanded="${open}" aria-controls="pgbody-${g.id}"><span class="pg-eyebrow notranslate" translate="no">${esc(g.eyebrow)}</span><span class="pg-label">${esc(g.label)}</span><span class="pg-count">${list.length}</span><span class="pg-rule" aria-hidden="true"></span><span class="pg-chevron" aria-hidden="true"></span></button></h3>
