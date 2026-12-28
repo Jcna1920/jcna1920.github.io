@@ -602,6 +602,9 @@ const PLATFORM_FILTERS = (() => {
    找不到或屬於隱藏作品的名字會自動略過；清空陣列即隱藏整個輪播。 */
 const NEWEST = ["神名憐", "達拉斯", "赫拉分"];
 ;window.__applyPublishedNewest&&window.__applyPublishedNewest(NEWEST);
+/* 置頂新角色：排在「最新上架」最前面（後台清單已有就不重複），到 until 當天起自動取消，交回後台清單 */
+const NEWEST_PIN = [{ name: "金鶴", until: "2027-01-27" }];
+NEWEST.unshift(...NEWEST_PIN.filter(p => new Date() < new Date(p.until + "T00:00:00+08:00") && !NEWEST.includes(p.name)).map(p => p.name));
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
