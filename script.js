@@ -479,7 +479,7 @@ const CHARACTERS = [
     links: [], linkStatus: "待補上", sum: "", intro: "" },
   // ── 野獸集結（戀戀拾光：全年齡）；介紹沿用作者公開頁的短簡介
   { name: "希爾", full: "Cyril", role: "野性公館家主／古董拍賣行老闆", age: "40", work: "yeshou", avatar: A+"cyril.jpg",
-    links: [L("戀戀拾光", "https://lianlianshiguang.web.app/character/nxpAMx41TfsmtP7pvJcK")],
+    links: [L("戀戀拾光", "https://lianlianshiguang.web.app/character/nxpAMx41TfsmtP7pvJcK"), L("WHIF", "https://www.whif.io/characters/028469b6-3e13-4e26-8f89-127b141ce000", { label: "成人向" })],
     sum: "傲嬌黑貓家主下班了，從玄關開始吵他的小管家。", intro: "黑貓獸人，40 歲，野性公館的家主。\n白天出門工作，晚上回來專門吵你。\n嘴很硬，尾巴很誠實。" },
 ];
 
