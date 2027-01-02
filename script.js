@@ -27,8 +27,8 @@ const PLATFORMS = [
   { name: "戀戀拾光", url: "https://lianlianshiguang.web.app/download/", invite: "J_CNA" },
   /* Saucepan：作者頁（作者提供 2026-12-28），未附邀請碼。group 指定預設分組：後台分組尚未列入時，仍顯示在「活躍」 */
   { name: "Saucepan", desc: "AI 角色聊天平台", url: "https://saucepan.ai/u/J_CNa", group: "active" },
-  /* AI 織夢：作者頁（2027-01-02 由公開作品頁的作者連結取得），未附邀請碼 */
-  { name: "AI 織夢", title: "WeavAI", sub: "AI 織夢", desc: "AI 互動小說平台", url: "https://weavai.app/news/author/891289f1-01d4-4e7a-a55f-3682d6ad3bc8/", group: "active" },
+  /* WeavAi（AI 織夢）：作者頁、推薦代碼與圖示皆由作者提供（2027-01-03） */
+  { name: "AI 織夢", title: "WeavAi", sub: "AI 織夢", desc: "AI 互動小說平台", url: "https://weavai.app/news/author/891289f1-01d4-4e7a-a55f-3682d6ad3bc8/", invite: "jcna19200101", group: "active" },
 ];
 /* 進駐平台分組（依作者指定順序；lit.link 為總入口，不屬任何分組） */
 const PLATFORM_GROUPS = [
