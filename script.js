@@ -477,6 +477,10 @@ const CHARACTERS = [
     links: [], linkStatus: "待補上", sum: "", intro: "" },
   { name: "諾亞", full: "諾亞・維斯珀", role: "唱詩班領唱兼竊賊", age: "27", work: "sttheresa", avatar: A+"st_noah.jpg",
     links: [], linkStatus: "待補上", sum: "", intro: "" },
+  // ── 野獸集結（戀戀拾光：全年齡）；介紹沿用作者公開頁的短簡介
+  { name: "希爾", full: "Cyril", role: "野性公館家主／古董拍賣行老闆", age: "40", work: "yeshou", avatar: A+"cyril.jpg",
+    links: [L("戀戀拾光", "https://lianlianshiguang.web.app/character/nxpAMx41TfsmtP7pvJcK")],
+    sum: "傲嬌黑貓家主下班了，從玄關開始吵他的小管家。", intro: "黑貓獸人，40 歲，野性公館的家主。\n白天出門工作，晚上回來專門吵你。\n嘴很硬，尾巴很誠實。" },
 ];
 
 /* 作品：Discord 論壇頻道＋既有作品。world 為作品頁頂端介紹，僅整理自來源。 */
@@ -487,7 +491,7 @@ const WORKS = [
   { id: "vespers", title: "晚禱之家", emoji: "✝️", cover: "assets/works/vespers.webp", coverPos: "center", tags: "組織群像",
     hook: "指揮家與影武者，只在你面前放下鋒芒。",
     world: "前任會長瓦倫提諾（指揮家）與現任會長 Roi（影武者）領導的組織。左、右副手伊利亞（斷尾犬）與米卡耶爾（夜鴞）分別負責外部危機處理與情報滲透。" },
-  { id: "yeshou", title: "野性集結", cover: A+"wildmansion.jpg", tags: "", hook: "", world: "" },
+  { id: "yeshou", title: "野獸集結", cover: A+"wildmansion.jpg", tags: "", hook: "", world: "" },
   { id: "baihu", title: "白虎部隊：404", cover: "assets/works/whitetiger404.webp", coverPos: "center", tags: "", hook: "", world: "" },
   { id: "iloveu", title: "I💗U", cover: "assets/works/iloveu.webp", coverPos: "center", tags: "BG・病態依戀",
     hook: "病態的愛，也是唯一的救贖。", world: "" },
@@ -602,7 +606,7 @@ WORKS.forEach(w => addExtraLinks(w, EXTRA_LINKS.works[w.id]));
 const PLATFORM_IDS = { "Heartbeat": "heartbeat", "灰骨": "ashbone", "Caveduck": "caveduck", "Storyaichat": "storyaichat", "Melting": "melting",
   "Plaitoon": "plaitoon", "IsekaiZero": "isekaizero", "WHIF": "whif", "Hyze": "hyze", "Tikita": "tikita", "Touchie": "touchie", "MiraiMind": "miraimind",
   "Floze": "floze", "Frontia": "frontia", "DokiChat": "dokichat", "Paradise": "paradise", "Tingle": "tingle", "GPTs": "gpts", "Gemini Gem": "gemini",
-  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "Saucepan": "saucepan", "AI 織夢": "weavai", "未標註": "none" };
+  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "Saucepan": "saucepan", "AI 織夢": "weavai", "戀戀拾光": "lianlian", "未標註": "none" };
 const PLAT_LABEL = { "灰骨": "灰骨 Ashbone", "Caveduck": "Caveduck（鴨答鴨答）", "卿卿我我": "卿卿我我（7755）" };
 const PRIMARY = ["Heartbeat", "灰骨", "Caveduck", "Storyaichat", "Melting", "Plaitoon"];
 const platsOf = c => c.links.length ? [...new Set(c.links.map(l => l.platform))] : ["未標註"];
