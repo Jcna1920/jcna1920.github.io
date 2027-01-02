@@ -27,6 +27,8 @@ const PLATFORMS = [
   { name: "戀戀拾光", url: "https://lianlianshiguang.web.app/download/", invite: "J_CNA" },
   /* Saucepan：作者頁（作者提供 2026-12-28），未附邀請碼。group 指定預設分組：後台分組尚未列入時，仍顯示在「活躍」 */
   { name: "Saucepan", desc: "AI 角色聊天平台", url: "https://saucepan.ai/u/J_CNa", group: "active" },
+  /* AI 織夢：作者頁（2027-01-02 由公開作品頁的作者連結取得），未附邀請碼 */
+  { name: "AI 織夢", title: "WeavAI", sub: "AI 織夢", desc: "AI 互動小說平台", url: "https://weavai.app/news/author/891289f1-01d4-4e7a-a55f-3682d6ad3bc8/", group: "active" },
 ];
 /* 進駐平台分組（依作者指定順序；lit.link 為總入口，不屬任何分組） */
 const PLATFORM_GROUPS = [
@@ -46,7 +48,7 @@ const PLATFORM_ALIASES = {
   isekaizero: "IsekaiZero", tikita: "Tikita", touchie: "Touchie", miraimind: "MiraiMind", miramind: "MiraiMind",
   floze: "Floze", frontia: "Frontia", dokichat: "DokiChat", paradise: "Paradise", tingle: "Tingle", tinglechat: "Tingle",
   gpts: "GPTs", gem: "Gemini Gem", gemini: "Gemini Gem", "卿卿我我": "卿卿我我", crush: "CRUSH",
-  storyaichat: "Storyaichat", saucepan: "Saucepan", discord: "Discord", cookiechat: "Hyze",  /* CookieChat 已更名為 HYZE */
+  storyaichat: "Storyaichat", saucepan: "Saucepan", weavai: "AI 織夢", "織夢": "AI 織夢", "ai織夢": "AI 織夢", discord: "Discord", cookiechat: "Hyze",  /* CookieChat 已更名為 HYZE */
 };
 const normPlatform = p => PLATFORM_ALIASES[String(p).trim().toLowerCase()] || p;
 /* L(平台, 網址或 null, {code, status, label}) */
@@ -458,7 +460,7 @@ const CHARACTERS = [
   { name: "特勤一隊 HBFD-SO", work: "others", adult: true, avatar: null, links: [L("灰骨")], sum: "灰骨 Ashbone 成人向角色。", intro: "" },
   // ── 地靈人傑（Saucepan）
   { name: "金鶴", full: "Kim Hak (김학)", role: "首爾黑道少爺", age: "27", work: "diling", adult: true, avatar: A+"kimhak.jpg",
-    links: [L("Saucepan", "https://saucepan.ai/companion/e3e7d0a7-f191-4f93-aab0-4902aae8a740")],
+    links: [L("Saucepan", "https://saucepan.ai/companion/e3e7d0a7-f191-4f93-aab0-4902aae8a740"), L("Heartbeat", "https://heartbeat-app.net/characters/4a3c5126-5fa0-57d8-a4f5-c55e2d624385")],
     sum: "你用磚頭揍了首爾黑道少爺，他卻戀愛了。", intro: "" },
   // ── 聖德蘭修道院（Heartbeat 多人角色卡《聖德蘭的血色福音》）
   { name: "瑪利亞", full: "瑪利亞・貝翠絲", role: "司鐸修女／地下審判庭行刑者", age: "24", work: "sttheresa", avatar: A+"st_maria.jpg",
@@ -577,11 +579,30 @@ window.__PUBLISHED_FAILED = true;
 try { if (window.__applyPublished && window.__applyPublished({PLATFORMS,PLATFORM_GROUPS,CHARACTERS,WORKS}) === true) window.__PUBLISHED_FAILED = false; } catch (e) {}
 if (window.__PUBLISHED_FAILED) { WORKS.length = 0; CHARACTERS.length = 0; }
 
+/* 補充連結：後台已有的角色／世界觀會以後台的 links 為準，改上面的內建資料不會生效，所以新平台連結補在這裡。
+   只在該角色／世界觀還沒有同平台連結時補上；後台日後自己加了同平台連結，就自動以後台為準。 */
+const EXTRA_LINKS = {
+  characters: {
+    "特勤一隊 HBFD-SO": [L("Saucepan", "https://saucepan.ai/companion/b2f51b9d-2276-4720-8e37-99c83273f9a5")],
+    "林曜承": [L("Caveduck", "https://caveduck.io/zh-hant/characters/02f086cd-45ad-4845-b66b-c91434f3b412")],
+  },
+  works: {
+    weiqing: [L("AI 織夢", "https://weavai.app/story/%E7%82%BA%E5%8D%BF%E5%81%9C%E7%95%99/", { label: "互動小說" })],
+  },
+};
+const addExtraLinks = (item, extra) => {
+  if (!extra || item.visibility === "coming-soon") return;
+  const links = item.links || [];
+  item.links = links.concat(extra.filter(x => !links.some(l => normPlatform(l.platform) === x.platform)));
+};
+CHARACTERS.forEach(c => addExtraLinks(c, EXTRA_LINKS.characters[c.name]));
+WORKS.forEach(w => addExtraLinks(w, EXTRA_LINKS.works[w.id]));
+
 /* 平台篩選：由角色 links 推導 */
 const PLATFORM_IDS = { "Heartbeat": "heartbeat", "灰骨": "ashbone", "Caveduck": "caveduck", "Storyaichat": "storyaichat", "Melting": "melting",
   "Plaitoon": "plaitoon", "IsekaiZero": "isekaizero", "WHIF": "whif", "Hyze": "hyze", "Tikita": "tikita", "Touchie": "touchie", "MiraiMind": "miraimind",
   "Floze": "floze", "Frontia": "frontia", "DokiChat": "dokichat", "Paradise": "paradise", "Tingle": "tingle", "GPTs": "gpts", "Gemini Gem": "gemini",
-  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "Saucepan": "saucepan", "未標註": "none" };
+  "卿卿我我": "qingqing", "CRUSH": "crush", "Discord": "discord", "Saucepan": "saucepan", "AI 織夢": "weavai", "未標註": "none" };
 const PLAT_LABEL = { "灰骨": "灰骨 Ashbone", "Caveduck": "Caveduck（鴨答鴨答）", "卿卿我我": "卿卿我我（7755）" };
 const PRIMARY = ["Heartbeat", "灰骨", "Caveduck", "Storyaichat", "Melting", "Plaitoon"];
 const platsOf = c => c.links.length ? [...new Set(c.links.map(l => l.platform))] : ["未標註"];
@@ -626,7 +647,7 @@ const PICON_DIR = "assets/platforms/";
 const PICONS = { "灰骨": "ashbone", "灰骨 Ashbone": "ashbone", "Heartbeat": "heartbeat", "Caveduck": "caveduck", "Storyaichat": "storyaichat",
   "Melting": "melting", "Plaitoon": "plaitoon", "IsekaiZero": "isekaizero", "Hyze": "hyze", "Tikita": "tikita", "WHIF": "whif",
   "Tingle": "tingle", "CRUSH": "crush", "FuWa": "fuwa", "Floze": "floze", "Frontia": "frontia", "卿卿我我": "loveydovey", "LoveyDovey": "loveydovey", "戀戀拾光": "lianlian",
-  "Saucepan": "saucepan" };
+  "Saucepan": "saucepan", "AI 織夢": "weavai" };
 const piconOf = k => PICONS[k] && !PAUSED.has(k) ? PICON_DIR + PICONS[k] + ".png" : "";
 const inviteHTML = p => p.invite ? `<div class="invite"><span class="ilabel">邀請碼</span><code class="notranslate" translate="no">${esc(p.invite)}</code>
   <button type="button" class="copy" data-copy="${esc(p.invite)}" aria-label="複製 ${esc(p.title || p.name)} 邀請碼">複製</button></div>` : "";
